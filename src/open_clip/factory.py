@@ -500,8 +500,12 @@ def create_model(
     logging.info(f"Instantiating model architecture: {model_class.__name__}")
     model = model_class(**final_model_cfg, cast_dtype=cast_dtype)
 
-    # The model could be in the meta device if 
-    model_is_in_meta_device = next(model.parameters()).device.type != "meta"
+    # The model could have been instantiated in a non-init context (e.g. inside an
+    # `accelerate.init_empty_weights()` / `torch.device('meta')` scope), in which case its
+    # parameters live on the 'meta' device and do not hold any data yet. Device/precision
+    # placement and weight loading must then be left to the caller.
+    parameters = list(model.parameters())
+    model_is_in_meta_device = bool(parameters) and all(p.device.type == "meta" for p in parameters)
 
     if not model_is_in_meta_device:
         _set_model_device_and_precision(model, device, precision, is_timm_model)
@@ -587,11 +591,11 @@ def create_model(
          raise RuntimeError(
              f"Required pretrained weights (`model_name='{model_name}', pretrained='{pretrained}'`) could not be loaded. "
          )
+    elif model_is_in_meta_device:
+        logging.info("The model is in the 'meta' device and thus it was not initialized.")
     elif not pretrained_loaded and partially_loaded:
          # Some tower weights loaded
          logging.warning(f"Model {model_name} initialized partially.")
-    elif model_is_in_meta_device:
-        logging.info("The model is in the 'meta' device and thus it was not initialized.")
     elif not pretrained_loaded and not partially_loaded:
          # Absolutely no weights were loaded from any source
          logging.warning(f"No pretrained weights loaded for model '{model_name}'. Model initialized randomly.")
