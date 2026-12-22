@@ -500,8 +500,8 @@ def create_model(
     logging.info(f"Instantiating model architecture: {model_class.__name__}")
     model = model_class(**final_model_cfg, cast_dtype=cast_dtype)
 
-    # The model could be in the meta device if 
-    model_is_in_meta_device = next(model.parameters()).device.type != "meta"
+    # The model could be in the meta device if it was created in a non-init context.
+    model_is_in_meta_device = next(model.parameters()).device.type == "meta"
 
     if not model_is_in_meta_device:
         _set_model_device_and_precision(model, device, precision, is_timm_model)
