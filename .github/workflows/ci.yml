@@ -1,3 +1,4 @@
+
 name: Continuous integration
 
 on: push
@@ -35,9 +36,7 @@ jobs:
       uses: actions/cache@v3
       with:
         path: .env
-        key: venv-${{ matrix.os }}-${{ steps.pythonsetup.outputs.python-version 
-          }}-${{ hashFiles('pyproject.toml', 'setup.cfg', 'setup.py', 
-          'requirements*') }}
+        key: venv-${{ matrix.os }}-${{ steps.pythonsetup.outputs.python-version }}-${{ hashFiles('pyproject.toml', 'setup.cfg', 'setup.py', 'requirements*') }}
         restore-keys: |
           venv-${{ matrix.os }}-${{ steps.pythonsetup.outputs.python-version }}-
           venv-${{ matrix.os }}-
@@ -46,8 +45,7 @@ jobs:
       uses: actions/cache@v3
       with:
         path: .test_durations
-        key: test_durations-${{ matrix.os }}-${{ 
-          steps.pythonsetup.outputs.python-version }}-${{ matrix.job }}
+        key: test_durations-${{ matrix.os }}-${{ steps.pythonsetup.outputs.python-version }}-${{ matrix.job }}
         restore-keys: |
           test_durations-${{ matrix.os }}-${{ steps.pythonsetup.outputs.python-version }}-${{ matrix.job }}-
           test_durations-${{ matrix.os }}-${{ steps.pythonsetup.outputs.python-version }}-
@@ -82,6 +80,5 @@ jobs:
     - name: Collect pytest durations
       uses: actions/upload-artifact@v4
       with:
-        name: pytest_durations_${{ matrix.os }}-${{ matrix.python }}-${{ 
-          matrix.job }}
+        name: pytest_durations_${{ matrix.os }}-${{ matrix.python }}-${{ matrix.job }}
         path: .test_durations
